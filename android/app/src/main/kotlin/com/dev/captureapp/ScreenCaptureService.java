@@ -40,12 +40,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Objects;
 
 import io.flutter.embedding.android.FlutterActivity;
 
-public class ScreenCaptureService extends Service implements ShakeDetector.Listener,ImageReader.OnImageAvailableListener ,  SensorEventListener{
+public class ScreenCaptureService extends Service implements ShakeDetector.Listener,ImageReader.OnImageAvailableListener {
 
     private static final String TAG = "ScreenCaptureService";
     private static final String RESULT_CODE = "RESULT_CODE";
@@ -111,96 +112,76 @@ public class ScreenCaptureService extends Service implements ShakeDetector.Liste
     private static int getVirtualDisplayFlags() {
         return DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY | DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC;
     }
-
-    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
+    Date lastTime=new Date();
     @Override
     public void hearShake() {
-        if(reader!=null){
-            FileOutputStream fos = null;
-            Bitmap bitmap = null;
-            final String path=mStoreDir +"/Screenshots" +"/myscreen_" + new Date().getTime() + ".jpeg";
-            File file=new File(path);
-            try {
-                file.createNewFile();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            try (Image image = mImageReader.acquireLatestImage()) {
-                if (image != null) {
-
-                    Image.Plane[] planes = image.getPlanes();
-                    ByteBuffer buffer = planes[0].getBuffer();
-                    int pixelStride = planes[0].getPixelStride();
-                    int rowStride = planes[0].getRowStride();
-                    int rowPadding = rowStride - pixelStride * mWidth;
-
-                    // create bitmap
-                    int width=mWidth*imageScale;
-                    int height=mHeight*imageScale;
-                    bitmap = Bitmap.createBitmap(mWidth + rowPadding / pixelStride, mHeight, Bitmap.Config.ARGB_8888);
-                    bitmap.copyPixelsFromBuffer(buffer);
-                    Bitmap resizedBitmap = Bitmap.createScaledBitmap(
-                            bitmap, width, height, false);
-
-                    // write bitmap to a file
-                    Log.d("NICK",path);
-                    fos = new FileOutputStream(path);
-
-                    resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);
-                    IMAGES_PRODUCED++;
-
-
+        Date now=new Date();
+        if((now.getTime()- lastTime.getTime())>2000){
+            lastTime=now;
+            if(reader!=null){
+                FileOutputStream fos = null;
+                Bitmap bitmap = null;
+                final String path=mStoreDir +"/CaptureApp" +"/myscreen_" + new Date().getTime() + ".jpeg";
+                File file=new File(path);
+                try {
+                    file.createNewFile();
+                } catch (IOException e) {
+                    e.printStackTrace();
                 }
+                try (Image image = mImageReader.acquireLatestImage()) {
+                    if (image != null) {
 
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
+                        Image.Plane[] planes = image.getPlanes();
+                        ByteBuffer buffer = planes[0].getBuffer();
+                        int pixelStride = planes[0].getPixelStride();
+                        int rowStride = planes[0].getRowStride();
+                        int rowPadding = rowStride - pixelStride * mWidth;
 
-                if (fos != null) {
-                    try {
-                        fos.close();
-                    } catch (IOException ioe) {
-                        ioe.printStackTrace();
+                        // create bitmap
+                        int width=mWidth*imageScale;
+                        int height=mHeight*imageScale;
+                        bitmap = Bitmap.createBitmap((mWidth + rowPadding / pixelStride), mHeight, Bitmap.Config.ARGB_8888);
+                        bitmap.copyPixelsFromBuffer(buffer);
+
+//                        Bitmap resizedBitmap = Bitmap.createScaledBitmap(
+//                                bitmap, mWidth/2,mHeight/2, false);
+
+                        // write bitmap to a file
+                        Log.d("NICK",path);
+                        fos = new FileOutputStream(path);
+
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);
+                        IMAGES_PRODUCED++;
+
+
                     }
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                } finally {
+
+                    if (fos != null) {
+                        try {
+                            fos.close();
+                        } catch (IOException ioe) {
+                            ioe.printStackTrace();
+                        }
+                    }
+
+                    if (bitmap != null) {
+                        bitmap.recycle();
+                    }
+                    startActivity(
+                            FlutterActivity
+                                    .withNewEngine()
+                                    .initialRoute("/image_view")
+                                    .build(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+                    );
                 }
-
-                if (bitmap != null) {
-                    bitmap.recycle();
-                }
-                startActivity(
-                        FlutterActivity
-                                .withNewEngine()
-                                .initialRoute("/image_view")
-                                .build(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-                );
-//                openFilePlugin.openFile(path);
-//                Intent sharingIntent = new Intent(Intent.ACTION_VIEW);
-//                sharingIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                sharingIntent.setData(Uri.parse(path));
-//                sharingIntent.setType("image/*");
-//
-//                Intent chooserIntent = Intent.createChooser(sharingIntent, "Open With");
-//                chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//
-//                startActivity(chooserIntent);
-//                Intent intent2 = new Intent();
-//                intent2.setType("image/*");
-//                intent2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                intent2.setAction(Intent.ACTION_GET_CONTENT);
-//                startActivity(Intent.createChooser(intent2, "Select Picture"));
-//                Log.e(TAG, "captured image: " + IMAGES_PRODUCED);
-//                Intent intent= new Intent(Intent.ACTION_VIEW);
-//                Uri uri=Uri.parse(path);
-//                intent.setDataAndType(uri,"image/*");
-////                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-//                intent.putExtra(Intent.EXTRA_STREAM,uri);
-//                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-//                startActivity(intent);
-
             }
         }
+
 
     }
     ImageReader reader;
@@ -208,49 +189,49 @@ public class ScreenCaptureService extends Service implements ShakeDetector.Liste
     public void onImageAvailable(ImageReader reader) {
         this.reader=reader;
     }
-    @Override
-    public void onSensorChanged(SensorEvent sensorEvent) {
-//        Sensor mySensor = sensorEvent.sensor;
-//
-    //        if (mySensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-//            float x = sensorEvent.values[0];
-//            float y = sensorEvent.values[1];
-//            float z = sensorEvent.values[2];
-//
-//            long curTime = System.currentTimeMillis();
-//            if ((curTime - lastUpdate) > 10) {
-//                long diffTime = (curTime - lastUpdate);
-//                lastUpdate = curTime;
-//
-//                speed = Math.abs(x + y + z - last_x - last_y - last_z) / diffTime * 10000;
-//                distance = Math.abs(x + y + z - last_x - last_y - last_z);
-//                if (speed > SHAKE_THRESHOLD) {
-//                    //Intent intent = new Intent("android.media.action.IMAGE_CAPTURE");
-//                    //Intent intent1 = getPackageManager().getLaunchIntentForPackage("com.android.chrome");
-//                    //startActivity(intent);
-//                    for(long i = 0; i < 20; i++){
-//                        try {
-//                            Thread.sleep(50);
-//                        } catch (InterruptedException e) {
-//                            e.printStackTrace();
-//                        }
-//                        if(speed > SHAKE_THRESHOLD) {
-//                            shakeCount++;
-//                        }
-//                    }
-//                }
-//
-//                last_x = x;
-//                last_y = y;
-//                last_z = z;
-//            }
-//        }
-    }
+//    @Override
+//    public void onSensorChanged(SensorEvent sensorEvent) {
+////        Sensor mySensor = sensorEvent.sensor;
+////
+//    //        if (mySensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+////            float x = sensorEvent.values[0];
+////            float y = sensorEvent.values[1];
+////            float z = sensorEvent.values[2];
+////
+////            long curTime = System.currentTimeMillis();
+////            if ((curTime - lastUpdate) > 10) {
+////                long diffTime = (curTime - lastUpdate);
+////                lastUpdate = curTime;
+////
+////                speed = Math.abs(x + y + z - last_x - last_y - last_z) / diffTime * 10000;
+////                distance = Math.abs(x + y + z - last_x - last_y - last_z);
+////                if (speed > SHAKE_THRESHOLD) {
+////                    //Intent intent = new Intent("android.media.action.IMAGE_CAPTURE");
+////                    //Intent intent1 = getPackageManager().getLaunchIntentForPackage("com.android.chrome");
+////                    //startActivity(intent);
+////                    for(long i = 0; i < 20; i++){
+////                        try {
+////                            Thread.sleep(50);
+////                        } catch (InterruptedException e) {
+////                            e.printStackTrace();
+////                        }
+////                        if(speed > SHAKE_THRESHOLD) {
+////                            shakeCount++;
+////                        }
+////                    }
+////                }
+////
+////                last_x = x;
+////                last_y = y;
+////                last_z = z;
+////            }
+////        }
+//    }
 
-    @Override
-    public void onAccuracyChanged(Sensor sensor, int i) {
-
-    }
+//    @Override
+//    public void onAccuracyChanged(Sensor sensor, int i) {
+//
+//    }
 
     private class ImageAvailableListener implements ImageReader.OnImageAvailableListener {
         int count=0;
