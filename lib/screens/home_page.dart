@@ -43,7 +43,7 @@ class _HomePageState extends State<HomePage> {
     });
     await Permission.storage.request();
 
-    final dir = Directory("/storage/emulated/0/DCIM/Screenshots");
+    final dir = Directory("/storage/emulated/0/DCIM/CaptureApp");
     if (dir.existsSync() == false) {
       await dir.create(recursive: true);
     }

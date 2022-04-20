@@ -45,7 +45,7 @@ class _CameraPageState extends State<CameraPage> {
     final file = await controller.takePicture();
     // filel
     final String path =
-        '/storage/emulated/0/DCIM/Screenshots/myscreen_${DateTime.now().toIso8601String()}.png';
+        '/storage/emulated/0/DCIM/CaptureApp/myscreen_${DateTime.now().toIso8601String()}.png';
     await file.saveTo(path);
     Navigator.pop(context, path);
   }
@@ -68,9 +68,14 @@ class _CameraPageState extends State<CameraPage> {
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Container(
-                  margin: const EdgeInsets.only(bottom: 40),
+                  margin: const EdgeInsets.only(bottom: 20),
                   child: FloatingActionButton(
-                      backgroundColor: Colors.white, onPressed: _takePicture),
+                      child: const Icon(
+                        Icons.camera,
+                        color: Colors.white,
+                      ),
+                      backgroundColor: Colors.red,
+                      onPressed: _takePicture),
                 ),
               )),
           Positioned.fill(

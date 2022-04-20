@@ -5,6 +5,7 @@ import 'package:captureapp/utils/my_channel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
+import 'package:image/image.dart';
 
 class ImageView extends StatefulWidget {
   const ImageView({Key? key}) : super(key: key);
@@ -23,13 +24,13 @@ class _ImageViewState extends State<ImageView> {
   }
 
   _init() async {
-    var dir = Directory("/storage/emulated/0/DCIM/Screenshots");
+    var dir = Directory("/storage/emulated/0/DCIM/CaptureApp");
     var files = dir.listSync();
 
     var list = files.where((element) {
       var length = File(element.path).lengthSync();
       print(length);
-      return length > 0 && element.path.split('/').last.contains("myscreen");
+      return length > 0;
     }).toList();
     imagePath = list.last.path;
     setState(() {});
@@ -39,12 +40,22 @@ class _ImageViewState extends State<ImageView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {
-      //     _init();
-      //   },
-      //   child: const Icon(Icons.edit),
-      // ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.red,
+        onPressed: () async {
+          // _init();
+          final result = await Navigator.push(
+              context, MaterialPageRoute(builder: (_) => const CameraPage()));
+          if (result != null) {
+            await _init();
+          }
+        },
+        child: const Icon(
+          Icons.camera,
+          color: Colors.white,
+        ),
+      ),
       body: SafeArea(
         child: Stack(
           children: [
@@ -69,10 +80,42 @@ class _ImageViewState extends State<ImageView> {
                               child: Padding(
                             padding: EdgeInsets.zero,
                             // padding: const EdgeInsets.all(8.0),
-                            child: PhotoView(
-                                // initialScale: ,
-                                // initialScale: 0.25,
-                                imageProvider: FileImage(File(imagePath))),
+                            child: ClipRect(
+                              child: GestureDetector(
+                                onDoubleTap: () {
+                                  print("ffwefew");
+                                },
+                                child: PhotoView(
+                                    scaleStateCycle: (actual) {
+                                      switch (actual) {
+                                        case PhotoViewScaleState.initial:
+                                          Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      const CameraPage()));
+
+                                          return actual;
+                                        case PhotoViewScaleState.covering:
+                                          return PhotoViewScaleState
+                                              .originalSize;
+                                        case PhotoViewScaleState.originalSize:
+                                          return PhotoViewScaleState.initial;
+                                        case PhotoViewScaleState.zoomedIn:
+                                        case PhotoViewScaleState.zoomedOut:
+                                          return PhotoViewScaleState.initial;
+                                        default:
+                                          return PhotoViewScaleState.initial;
+                                      }
+                                    },
+                                    scaleStateChangedCallback: (value) {
+                                      print(value);
+                                    },
+                                    // initialScale: ,
+                                    // initialScale: 0.25,
+                                    imageProvider: FileImage(File(imagePath))),
+                              ),
+                            ),
                           )),
                         ),
                       ],
@@ -94,56 +137,56 @@ class _ImageViewState extends State<ImageView> {
                 );
               },
             ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: GestureDetector(
-                onDoubleTap: () async {
-                  final result = await Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const CameraPage()));
-                  if (result != null) {
-                    await _init();
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  color: Colors.transparent,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        width: 12,
-                        height: 12,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      Container(
-                        width: 12,
-                        height: 12,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      Container(
-                        width: 12,
-                        height: 12,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            )
+            // Positioned(
+            //   bottom: 0,
+            //   left: 0,
+            //   right: 0,
+            //   child: GestureDetector(
+            //     onDoubleTap: () async {
+            //       final result = await Navigator.push(context,
+            //           MaterialPageRoute(builder: (_) => const CameraPage()));
+            //       if (result != null) {
+            //         await _init();
+            //       }
+            //     },
+            //     // child: Container(
+            //     //   padding: const EdgeInsets.symmetric(vertical: 14),
+            //     //   color: Colors.transparent,
+            //     //   child: Row(
+            //     //     mainAxisAlignment: MainAxisAlignment.center,
+            //     //     children: [
+            //     //       Container(
+            //     //         margin: const EdgeInsets.symmetric(horizontal: 3),
+            //     //         width: 12,
+            //     //         height: 12,
+            //     //         decoration: const BoxDecoration(
+            //     //           color: Colors.white,
+            //     //           shape: BoxShape.circle,
+            //     //         ),
+            //     //       ),
+            //     //       Container(
+            //     //         width: 12,
+            //     //         height: 12,
+            //     //         margin: const EdgeInsets.symmetric(horizontal: 3),
+            //     //         decoration: const BoxDecoration(
+            //     //           color: Colors.white,
+            //     //           shape: BoxShape.circle,
+            //     //         ),
+            //     //       ),
+            //     //       Container(
+            //     //         width: 12,
+            //     //         height: 12,
+            //     //         margin: const EdgeInsets.symmetric(horizontal: 3),
+            //     //         decoration: const BoxDecoration(
+            //     //           color: Colors.white,
+            //     //           shape: BoxShape.circle,
+            //     //         ),
+            //     //       )
+            //     //     ],
+            //     //   ),
+            //     // ),
+            //   ),
+            // )
           ],
         ),
       ),
