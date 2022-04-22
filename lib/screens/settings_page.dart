@@ -12,7 +12,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  int _zoomScale = 1;
+  int _zoomScale = 2;
   int _shakeType = AppConstants.shakeTypeVertical;
   @override
   void initState() {

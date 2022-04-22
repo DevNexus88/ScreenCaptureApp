@@ -5,7 +5,7 @@ class LocalStorage {
   static Future<int> getZoomScale() async {
     // Obtain shared preferences.
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(AppConstants.zoomScale) ?? 1;
+    return prefs.getInt(AppConstants.zoomScale) ?? 2;
   }
 
   static Future<bool> setZoomScale(int value) async {

@@ -54,9 +54,9 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // floatingActionButton: FloatingActionButton(onPressed: () async {
-      //   Navigator.push(context, MaterialPageRoute(builder: (_) => ImageView()));
-      // }),
+      floatingActionButton: FloatingActionButton(onPressed: () async {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => ImageView()));
+      }),
       body: SafeArea(
         child: Column(
           // mainAxisAlignment: MainAxisAlignment.center,
